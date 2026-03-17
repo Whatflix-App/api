@@ -89,3 +89,15 @@ CREATE INDEX IF NOT EXISTS idx_watch_history_user_watched
   ON watch_history(user_id, watched_at DESC, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_watch_history_user_movie
   ON watch_history(user_id, movie_id);
+
+CREATE TABLE IF NOT EXISTS movie_ratings (
+  user_id VARCHAR(64) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  movie_id VARCHAR(64) NOT NULL,
+  rating SMALLINT NOT NULL CHECK (rating IN (-1, 0, 1)),
+  source VARCHAR(32) NOT NULL DEFAULT 'manual',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (user_id, movie_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_movie_ratings_user_updated
+  ON movie_ratings(user_id, updated_at DESC);
