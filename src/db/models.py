@@ -134,3 +134,19 @@ class WatchHistory(Base):
         DateTime(timezone=True),
         nullable=False,
     )
+
+
+class MovieRating(Base):
+    __tablename__ = "movie_ratings"
+
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    movie_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    rating: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    source: Mapped[str] = mapped_column(String(32), nullable=False, default="manual")
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+    )
