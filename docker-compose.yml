@@ -32,12 +32,12 @@ services:
     volumes:
       - ./src:/app/src
 
-  tunnel:
-    image: cloudflare/cloudflared:latest
-    restart: always
-    command: tunnel run
-    env_file:
-      - .env
+  # tunnel:
+  #   image: cloudflare/cloudflared:latest
+  #   restart: always
+  #   command: tunnel run
+  #   env_file:
+  #     - .env
 
 volumes:
   postgres_data:

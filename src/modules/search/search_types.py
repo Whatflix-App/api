@@ -16,6 +16,7 @@ class SearchMovieItem(BaseModel):
     genres: list[str] = Field(default_factory=list)
     backdropPath: str | None = None
     releaseDate: str | None = None
+    runtimeMinutes: int | None = None
     voteAverage: float
     voteCount: int
     popularity: float

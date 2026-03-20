@@ -29,6 +29,7 @@ class FakeTmdbClient:
                     genres=["Drama", "Thriller"],
                     backdrop_path="/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg",
                     release_date="1999-10-15",
+                    runtime_minutes=None,
                     vote_average=8.4,
                     vote_count=29000,
                     popularity=84.2,
@@ -69,3 +70,5 @@ def test_search_movies_maps_payload_and_response() -> None:
     assert result.items[0].title == "Fight Club"
     assert result.items[0].genreIds == [18, 53]
     assert result.items[0].genres == ["Drama", "Thriller"]
+    assert result.items[0].releaseDate == "1999-10-15"
+    assert result.items[0].runtimeMinutes is None

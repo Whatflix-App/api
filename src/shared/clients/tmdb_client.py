@@ -16,6 +16,7 @@ class TmdbMovie:
     overview: str
     backdrop_path: str | None
     release_date: str | None
+    runtime_minutes: int | None
     vote_average: float
     vote_count: int
     popularity: float
@@ -96,6 +97,7 @@ class TmdbClient:
                     overview=raw.get("overview") if isinstance(raw.get("overview"), str) else "",
                     backdrop_path=raw.get("backdrop_path") if isinstance(raw.get("backdrop_path"), str) else None,
                     release_date=raw.get("release_date") if isinstance(raw.get("release_date"), str) else None,
+                    runtime_minutes=None,
                     vote_average=float(raw.get("vote_average") or 0),
                     vote_count=int(raw.get("vote_count") or 0),
                     popularity=float(raw.get("popularity") or 0),
@@ -158,6 +160,7 @@ class TmdbClient:
             overview=payload.get("overview") if isinstance(payload.get("overview"), str) else "",
             backdrop_path=payload.get("backdrop_path") if isinstance(payload.get("backdrop_path"), str) else None,
             release_date=payload.get("release_date") if isinstance(payload.get("release_date"), str) else None,
+            runtime_minutes=payload.get("runtime") if isinstance(payload.get("runtime"), int) else None,
             vote_average=float(payload.get("vote_average") or 0),
             vote_count=int(payload.get("vote_count") or 0),
             popularity=float(payload.get("popularity") or 0),
