@@ -10,12 +10,22 @@ from src.shared.errors.app_error import AppError
 
 
 @dataclass
+class TmdbCastMember:
+    id: int
+    name: str
+    character: str | None
+    profile_path: str | None
+    order: int | None
+
+
+@dataclass
 class TmdbMovie:
     id: int
     title: str
     overview: str
     backdrop_path: str | None
     release_date: str | None
+    runtime_minutes: int | None
     vote_average: float
     vote_count: int
     popularity: float
@@ -23,6 +33,8 @@ class TmdbMovie:
     original_language: str | None
     genre_ids: list[int]
     genres: list[str]
+    director: str | None = None
+    cast: list[TmdbCastMember] | None = None
 
 
 @dataclass
@@ -96,6 +108,7 @@ class TmdbClient:
                     overview=raw.get("overview") if isinstance(raw.get("overview"), str) else "",
                     backdrop_path=raw.get("backdrop_path") if isinstance(raw.get("backdrop_path"), str) else None,
                     release_date=raw.get("release_date") if isinstance(raw.get("release_date"), str) else None,
+                    runtime_minutes=None,
                     vote_average=float(raw.get("vote_average") or 0),
                     vote_count=int(raw.get("vote_count") or 0),
                     popularity=float(raw.get("popularity") or 0),
@@ -117,7 +130,10 @@ class TmdbClient:
 
     def get_movie(self, movie_id: str, language: str = "en-US") -> TmdbMovie:
         api_key = settings.tmdb_api_key
-        params: dict[str, str] = {"language": language}
+        params: dict[str, str] = {
+            "language": language,
+            "append_to_response": "credits",
+        }
         if api_key:
             params["api_key"] = api_key
 
@@ -152,12 +168,56 @@ class TmdbClient:
                     elif genre_id in genre_map:
                         genres.append(genre_map[genre_id])
 
+        director: str | None = None
+        cast: list[TmdbCastMember] = []
+        credits_raw = payload.get("credits")
+        if isinstance(credits_raw, dict):
+            crew_raw = credits_raw.get("crew")
+            if isinstance(crew_raw, list):
+                directors = [
+                    member
+                    for member in crew_raw
+                    if isinstance(member, dict)
+                    and member.get("job") == "Director"
+                    and isinstance(member.get("name"), str)
+                    and member.get("name")
+                ]
+                if directors:
+                    directors.sort(key=lambda member: int(member.get("order") or 0))
+                    director = directors[0]["name"]
+
+            cast_raw = credits_raw.get("cast")
+            if isinstance(cast_raw, list):
+                parsed_cast: list[TmdbCastMember] = []
+                for member in cast_raw:
+                    if not isinstance(member, dict):
+                        continue
+                    cast_id = member.get("id")
+                    name = member.get("name")
+                    if not isinstance(cast_id, int) or not isinstance(name, str) or not name:
+                        continue
+                    parsed_cast.append(
+                        TmdbCastMember(
+                            id=cast_id,
+                            name=name,
+                            character=member.get("character") if isinstance(member.get("character"), str) else None,
+                            profile_path=member.get("profile_path")
+                            if isinstance(member.get("profile_path"), str)
+                            else None,
+                            order=member.get("order") if isinstance(member.get("order"), int) else None,
+                        )
+                    )
+
+                parsed_cast.sort(key=lambda member: member.order if member.order is not None else 10_000)
+                cast = parsed_cast[:5]
+
         return TmdbMovie(
             id=raw_id,
             title=title,
             overview=payload.get("overview") if isinstance(payload.get("overview"), str) else "",
             backdrop_path=payload.get("backdrop_path") if isinstance(payload.get("backdrop_path"), str) else None,
             release_date=payload.get("release_date") if isinstance(payload.get("release_date"), str) else None,
+            runtime_minutes=payload.get("runtime") if isinstance(payload.get("runtime"), int) else None,
             vote_average=float(payload.get("vote_average") or 0),
             vote_count=int(payload.get("vote_count") or 0),
             popularity=float(payload.get("popularity") or 0),
@@ -167,6 +227,8 @@ class TmdbClient:
             else None,
             genre_ids=genre_ids,
             genres=genres,
+            director=director,
+            cast=cast,
         )
 
     def _get_genre_map(self, language: str) -> dict[int, str]:
