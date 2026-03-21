@@ -1,4 +1,9 @@
-from src.modules.search.search_types import SearchMovieItem, SearchMovieQuery, SearchMoviesResponse
+from src.modules.search.search_types import (
+    SearchMovieCastMember,
+    SearchMovieItem,
+    SearchMovieQuery,
+    SearchMoviesResponse,
+)
 from src.shared.clients.tmdb_client import TmdbClient
 
 
@@ -55,4 +60,15 @@ class SearchService:
             popularity=movie.popularity,
             adult=movie.adult,
             originalLanguage=movie.original_language,
+            director=movie.director,
+            cast=[
+                SearchMovieCastMember(
+                    personId=str(member.id),
+                    name=member.name,
+                    character=member.character,
+                    profilePath=member.profile_path,
+                    order=member.order,
+                )
+                for member in (movie.cast or [])
+            ],
         )

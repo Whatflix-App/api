@@ -8,6 +8,14 @@ class SearchMovieQuery(BaseModel):
     language: str = Field(default="en-US", min_length=2, max_length=12)
 
 
+class SearchMovieCastMember(BaseModel):
+    personId: str
+    name: str
+    character: str | None = None
+    profilePath: str | None = None
+    order: int | None = None
+
+
 class SearchMovieItem(BaseModel):
     movieId: str
     title: str
@@ -22,6 +30,8 @@ class SearchMovieItem(BaseModel):
     popularity: float
     adult: bool
     originalLanguage: str | None = None
+    director: str | None = None
+    cast: list[SearchMovieCastMember] = Field(default_factory=list)
 
 
 class SearchMoviesResponse(BaseModel):
